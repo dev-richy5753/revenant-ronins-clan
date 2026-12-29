@@ -1,0 +1,770 @@
+@import "tailwindcss";
+
+/*
+  Two rules run the whole interface.
+  1. Only black and white. Brightness carries meaning: lit is on, won, leading.
+     Dim is off, lost, trailing.
+  2. Everything is divided by the same diagonal: the cut.
+*/
+
+@theme inline {
+  --font-display: var(--font-dela), var(--font-kanji), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+@theme {
+  --color-void: #000000;
+  --color-coal: #0a0a0a;
+  --color-iron: #171717;
+  --color-seam: #333333;
+  --color-ash: #9c9c9c;
+  --color-bone: #dcdcdc;
+  --color-lit: #ffffff;
+  --breakpoint-nav: 70rem;
+  --ease-blade: cubic-bezier(0.76, 0, 0.18, 1);
+  --ease-strike: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Compositions that follow the diagonal care about shape, not width. */
+@custom-variant wide (@media (min-aspect-ratio: 1/1));
+
+@property --lean {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@layer base {
+  html {
+    background: #000;
+    color-scheme: dark;
+    scrollbar-color: #555 #000;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: #000;
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  ::selection {
+    background: #fff;
+    color: #000;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  dialog {
+    color: inherit;
+  }
+  /* Slanted shapes poke past the edge. Trim them without making a scroller. */
+  #page {
+    overflow-x: clip;
+  }
+}
+
+/* ------------------------------------------------------------------ Type */
+
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@utility narrow {
+  font-stretch: 78%;
+}
+@utility glow {
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 0.9),
+    0 0 14px rgb(255 255 255 / 0.45),
+    0 0 46px rgb(255 255 255 / 0.24);
+}
+@utility glow-box {
+  box-shadow:
+    0 0 10px rgb(255 255 255 / 0.35),
+    0 0 42px rgb(255 255 255 / 0.16);
+}
+/* Outlined letters with a halo: an unlit sign that has just been switched on. */
+@utility tube {
+  color: transparent;
+  -webkit-text-stroke: 0.018em #fff;
+  filter: drop-shadow(0 0 0.05em rgb(255 255 255 / 0.7))
+    drop-shadow(0 0 0.22em rgb(255 255 255 / 0.32));
+}
+@utility gutter {
+  padding-inline: clamp(1.1rem, 3.2vw, 3rem);
+}
+
+/* --------------------------------------------------------------- Buttons */
+
+@layer components {
+  .btn {
+    --from: #000;
+    --to: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.35rem;
+    border: 1px solid #fff;
+    color: #fff;
+    font-weight: 700;
+    font-stretch: 106%;
+    font-size: 0.95rem;
+    line-height: 1.15;
+    text-align: center;
+    background: linear-gradient(112deg, var(--to) 50%, var(--from) 50%) 100% 0 / 240% 100%;
+    transition:
+      background-position 0.45s var(--ease-blade),
+      color 0.2s 0.12s linear,
+      box-shadow 0.3s;
+  }
+  .btn-lit {
+    --from: #fff;
+    --to: #000;
+    color: #000;
+    box-shadow: 0 0 26px rgb(255 255 255 / 0.26);
+  }
+  @media (hover: hover) {
+    .btn:not(:disabled):hover {
+      background-position: 0 0;
+      color: #000;
+      box-shadow: 0 0 30px rgb(255 255 255 / 0.3);
+    }
+    .btn-lit:not(:disabled):hover {
+      color: #fff;
+    }
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.95rem;
+    font-size: 0.875rem;
+  }
+
+  /* Text link that underlines with a drawn line instead of a colour change. */
+  .link {
+    color: #fff;
+    font-weight: 600;
+    background: linear-gradient(#fff, #fff) 0 100% / 100% 1px no-repeat;
+    transition: background-size 0.4s var(--ease-blade);
+  }
+  @media (hover: hover) {
+    .link:hover {
+      background-size: 0 1px;
+      background-position: 100% 100%;
+    }
+  }
+
+  /* ------------------------------------------------------------- Fields */
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.9rem;
+    background-color: #0a0a0a;
+    border: 1px solid #565656;
+    color: #fff;
+    font-size: 1rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .field:hover {
+    border-color: #8a8a8a;
+  }
+  .field:focus {
+    outline: none;
+    border-color: #fff;
+    box-shadow:
+      0 0 0 1px #fff,
+      0 0 22px rgb(255 255 255 / 0.26);
+  }
+  .field[aria-invalid="true"] {
+    border: 1px dashed #fff;
+  }
+  .field::placeholder {
+    color: #858585;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 0.75rem;
+  }
+  textarea.field {
+    min-height: 6.5rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  input[type="datetime-local"].field::-webkit-calendar-picker-indicator {
+    filter: invert(0);
+    cursor: pointer;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #fff;
+    font-weight: 650;
+    font-size: 0.95rem;
+  }
+
+  /* Radio groups. Picking one wipes it white along the diagonal. */
+  .choice {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #565656;
+    color: var(--color-bone);
+    font-weight: 650;
+    font-size: 0.95rem;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(112deg, #fff 50%, #000 50%) 100% 0 / 240% 100%;
+    transition:
+      background-position 0.42s var(--ease-blade),
+      color 0.18s 0.1s linear,
+      border-color 0.2s;
+  }
+  .choice:hover {
+    border-color: #fff;
+    color: #fff;
+  }
+  .choice:has(:checked),
+  .choice[aria-current="true"] {
+    background-position: 0 0;
+    border-color: #fff;
+    color: #000;
+    --crest-bg: #fff;
+  }
+  .choice:has(:focus-visible),
+  .choice:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .choice:has(:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  dialog.sheet {
+    margin: auto;
+    width: min(27rem, calc(100vw - 2rem));
+    padding: 1.6rem;
+    border: 1px solid #fff;
+    background: #000;
+    box-shadow: 0 0 60px rgb(255 255 255 / 0.22);
+  }
+  dialog.sheet-wide {
+    width: min(52rem, calc(100vw - 2rem));
+    max-height: min(88svh, 60rem);
+    overflow-y: auto;
+  }
+  dialog.sheet::backdrop {
+    background: rgb(0 0 0 / 0.8);
+  }
+
+  /* Admin tables: dense, ruled, and readable on a phone by scrolling. */
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+  .grid-table th {
+    padding: 0.6rem 0.7rem;
+    color: #9c9c9c;
+    font-weight: 500;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .grid-table td {
+    padding: 0.65rem 0.7rem;
+    border-top: 1px solid var(--color-seam);
+    vertical-align: middle;
+  }
+  .grid-table tbody tr {
+    transition: background-color 0.2s;
+  }
+  .grid-table tbody tr:hover {
+    background-color: #101010;
+  }
+  .grid-table .num-cell {
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .scroller {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  /* -------------------------------------------------- The cut headline */
+
+  .cut-title {
+    position: relative;
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-family: var(--font-display);
+    line-height: 1.04;
+    color: #fff;
+  }
+  .cut-title > span {
+    grid-area: 1 / 1;
+  }
+  /* The same steep line trims both halves and draws the blade between them. */
+  .cut-title {
+    --at: 62%;
+    --hi: calc(var(--at) + 0.62em) -0.42em;
+    --lo: calc(var(--at) - 0.62em) calc(100% + 0.42em);
+  }
+  /* A wrapped headline is as wide as the screen but its words aren't. */
+  @media (width < 48rem) {
+    .cut-title {
+      --at: 45%;
+    }
+  }
+  .cut-title .half-a {
+    clip-path: polygon(-2em -0.42em, var(--hi), var(--lo), -2em calc(100% + 0.42em));
+    transform: translate(-0.04em, 0.058em);
+    animation: half-a 0.7s 0.24s var(--ease-strike) backwards;
+  }
+  .cut-title .half-b {
+    clip-path: polygon(var(--hi), calc(100% + 2em) -0.42em, calc(100% + 2em) calc(100% + 0.42em), var(--lo));
+    transform: translate(0.04em, -0.058em);
+    animation: half-b 0.7s 0.24s var(--ease-strike) backwards;
+  }
+  .cut-title .blade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.95)) drop-shadow(0 0 15px rgb(255 255 255 / 0.6));
+  }
+  .cut-title .blade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    clip-path: polygon(
+      calc(var(--at) + 0.62em) -0.42em,
+      calc(var(--at) + 0.62em + 2px) -0.42em,
+      calc(var(--at) - 0.62em + 2px) calc(100% + 0.42em),
+      calc(var(--at) - 0.62em) calc(100% + 0.42em)
+    );
+    animation: slash 0.3s 0.06s var(--ease-blade) backwards;
+  }
+
+  /* ---------------------------------------------------------- Boot screen */
+
+  #boot {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    cursor: pointer;
+    /* If scripts never arrive, step aside instead of trapping the visitor. */
+    animation: step-aside 0.01s 9s forwards;
+  }
+  html[data-booted] #boot {
+    display: none;
+  }
+  .boot-half {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    will-change: transform;
+  }
+  .boot-letter {
+    display: inline-block;
+    animation: strike 0.9s backwards;
+  }
+  .boot-stroke {
+    stroke-dasharray: 1;
+    animation: draw 0.9s var(--ease-blade) backwards;
+  }
+
+  /* --------------------------------------------------- Page transition */
+
+  .cut-root {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+  }
+  .cut-half {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #000;
+    will-change: transform;
+  }
+  /* The copies are a photograph of the old page. Nothing in them should move. */
+  .cut-half *,
+  .cut-piece,
+  .cut-piece * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .blade-line {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 2px;
+    background: #fff;
+    box-shadow:
+      0 0 6px #fff,
+      0 0 22px rgb(255 255 255 / 0.85),
+      0 0 70px 6px rgb(255 255 255 / 0.45);
+  }
+
+  /* ---------------------------------------------------------------- Hero */
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #000;
+    min-height: max(38rem, calc(100svh - 4rem));
+  }
+  .hero-light {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    clip-path: polygon(0 0, 92% 0, 20% 100%, 0 100%);
+  }
+  .hero-mix {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: difference;
+    color: #fff;
+  }
+  .hero-seam {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 360vmax;
+    height: 3px;
+    margin: -1.5px 0 0 -180vmax;
+    background: #fff;
+    opacity: 0;
+    box-shadow:
+      0 0 8px #fff,
+      0 0 34px rgb(255 255 255 / 0.8),
+      0 0 120px 14px rgb(255 255 255 / 0.34);
+  }
+  .hero-figure {
+    position: absolute;
+    height: 112%;
+    top: 2%;
+    left: 45%;
+    width: auto;
+    max-width: none;
+    transform: translateX(-50%);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 9%, #000 88%, transparent),
+      linear-gradient(to top, transparent 2%, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 9%, #000 88%, transparent),
+      linear-gradient(to top, transparent 2%, #000 22%);
+    mask-composite: intersect;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .hero-light {
+      clip-path: polygon(0 0, 100% 0, 100% 30%, 0 72%);
+    }
+    .hero {
+      min-height: max(34rem, calc(100svh - 4rem));
+    }
+    /* Kept high enough that the blade leaves the screen above the text. */
+    .hero-figure {
+      height: 61%;
+      top: 7%;
+      left: 50%;
+    }
+  }
+
+  /* ---------------------------------------------- Divisions: MP against BR */
+
+  .divide {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: --lean 0.8s var(--ease-strike);
+  }
+  .divide-light,
+  .divide-line {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .divide-light {
+    background: #fff;
+  }
+  .divide-line {
+    filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 40px rgb(255 255 255 / 0.7));
+  }
+  .divide-line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+  }
+  /* Stacked, the halves can be any height, so the white one brings its own
+     background and slanted edge. 12.28vw is the rise of a 7 degree line. */
+  @media (width < 48rem) {
+    .side-mp {
+      --rise: 12.28vw;
+      position: relative;
+      padding-bottom: calc(var(--rise) + 1.5rem);
+    }
+    .side-mp::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #fff;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%);
+    }
+    .side-mp::after {
+      content: "";
+      position: absolute;
+      left: -5%;
+      bottom: calc(var(--rise) / 2 - 1px);
+      width: 110%;
+      height: 2px;
+      background: #fff;
+      transform: rotate(-7deg);
+      box-shadow:
+        0 0 8px #fff,
+        0 0 34px rgb(255 255 255 / 0.75);
+    }
+  }
+  @media (min-width: 48rem) {
+    .divide-light,
+    .divide-line {
+      display: block;
+    }
+    .divide:has(.side-mp:hover, .side-mp:focus-within) {
+      --lean: 6%;
+    }
+    .divide:has(.side-br:hover, .side-br:focus-within) {
+      --lean: -6%;
+    }
+    .divide-light {
+      clip-path: polygon(0 0, calc(60% + var(--lean)) 0, calc(40% + var(--lean)) 100%, 0 100%);
+    }
+    .divide-line::before {
+      clip-path: polygon(
+        calc(60% + var(--lean)) 0,
+        calc(60% + var(--lean) + 3px) 0,
+        calc(40% + var(--lean) + 3px) 100%,
+        calc(40% + var(--lean)) 100%
+      );
+    }
+  }
+
+  /* ----------------------------------------------------- Nobori (banners) */
+
+  .banner {
+    position: relative;
+    display: block;
+    transform-origin: 50% 0;
+    animation: sway 7s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i, 0) * -1.7s);
+    filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.28));
+    transition: filter 0.4s;
+  }
+  .banner-cloth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #fff;
+    color: #000;
+    --crest-bg: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4rem), 0 100%);
+    transition: padding 0.6s var(--ease-strike);
+  }
+  @media (hover: hover) {
+    .banner:hover {
+      filter: drop-shadow(0 0 26px rgb(255 255 255 / 0.6));
+    }
+    .banner:hover .banner-cloth {
+      padding-bottom: 4.6rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- Standings */
+
+  .strike {
+    animation: strike 0.8s backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+  }
+  .tube-bar {
+    height: 2px;
+    background: currentColor;
+    transform-origin: 0 50%;
+    animation: grow 0.9s var(--ease-strike) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 200ms);
+    transition: width 0.7s var(--ease-strike);
+  }
+
+  /* Sections slide into place as they scroll in. Content is never hidden. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------- Keyframes */
+
+@keyframes strike {
+  0% {
+    opacity: 0;
+  }
+  9% {
+    opacity: 0.85;
+  }
+  15% {
+    opacity: 0.12;
+  }
+  34% {
+    opacity: 0.7;
+  }
+  42% {
+    opacity: 0.25;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Draws the blade from the top corner down. */
+@keyframes slash {
+  from {
+    clip-path: polygon(
+      calc(var(--at) + 0.62em) -0.42em,
+      calc(var(--at) + 0.62em + 2px) -0.42em,
+      calc(var(--at) + 0.62em + 2px) -0.42em,
+      calc(var(--at) + 0.62em) -0.42em
+    );
+  }
+}
+@keyframes half-a {
+  from {
+    transform: none;
+  }
+}
+@keyframes half-b {
+  from {
+    transform: none;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% 0);
+  }
+}
+@keyframes sway {
+  from {
+    transform: skewX(-1.3deg) scaleY(1);
+  }
+  to {
+    transform: skewX(1.3deg) scaleY(0.992);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(3.5rem);
+  }
+}
+@keyframes step-aside {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes hum {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-2.2rem);
+    opacity: 0;
+  }
+}
+@keyframes toast-in {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 105% 0, 100% 100%, 0 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
