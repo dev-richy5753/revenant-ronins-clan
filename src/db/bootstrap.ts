@@ -15,6 +15,17 @@ const LOCK_ID = 7_270_010;
  * every time: once things are set up it does nothing.
  */
 export async function bootstrapDatabase() {
+  if (process.env.NODE_ENV === "production") {
+    const missingPasswords = ["ADMIN_PASSWORD", "OWNER_PASSWORD"].filter(
+      (name) => !process.env[name]?.trim(),
+    );
+    if (missingPasswords.length > 0) {
+      throw new Error(
+        `Missing required production environment variables: ${missingPasswords.join(", ")}`,
+      );
+    }
+  }
+
   const client = await pool.connect();
   try {
     await client.query("select pg_advisory_lock($1)", [LOCK_ID]);
